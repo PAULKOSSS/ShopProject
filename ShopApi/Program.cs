@@ -37,6 +37,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<FavoriteService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<ReviewService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
