@@ -32,7 +32,7 @@ namespace ShopApi.Services
                     ci.ProductVariant.Product.IsAvailable
                 ))
                 .ToListAsync();
-            var totalPrice = cartItems.Sum(ci => ci.TotalPrice);
+            var totalPrice = cartItems.Sum(ci => ci.SubTotal);
             return new CartDtos.CartResponse(cartItems, totalPrice);
         }
 
