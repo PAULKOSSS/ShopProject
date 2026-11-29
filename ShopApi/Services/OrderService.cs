@@ -303,32 +303,17 @@ namespace ShopApi.Services
                     return "Нельзя изменить статус уже полученного или отмененного заказа";
                 }
 
-                bool wasCancelled = order.Status == "Отменён";
                 bool becomingCancelled = newStatus == "Отменён";
 
                 order.Status = newStatus;
 
-                if (!wasCancelled && becomingCancelled)
+                if (becomingCancelled)
                 {
                     foreach (var item in order.OrderItems)
                     {
                         if (item.ProductVariant != null)
                         {
                             item.ProductVariant.QuantityInStock += item.Quantity;
-                        }
-                    }
-                }
-                else if (wasCancelled && !becomingCancelled)
-                {
-                    foreach (var item in order.OrderItems)
-                    {
-                        if (item.ProductVariant != null)
-                        {
-                            if (item.Quantity > item.ProductVariant.QuantityInStock)
-                            {
-                                return "Недостаточно товара на складе для возобновления заказа";
-                            }
-                            item.ProductVariant.QuantityInStock -= item.Quantity;
                         }
                     }
                 }

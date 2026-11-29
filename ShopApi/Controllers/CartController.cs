@@ -55,11 +55,5 @@ namespace ShopApi.Controllers
             await _cartService.ClearCartAsync(UserId);
             return Ok();
         }
-
-        private int GetUserId()
-        {
-            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-            return int.Parse(idClaim!);
-        }
     }
 }
