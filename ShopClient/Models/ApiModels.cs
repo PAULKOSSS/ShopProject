@@ -91,7 +91,7 @@ namespace ShopClient.Models
     public record UpdateAvailabilityRequest(bool IsAvailable);
     public record UpdateStockRequest(int QuantityInStock);
 
-    //Карточка товара
+    //Корзина
     public class CartItemDto
     {
         public int Id { get; set; }
