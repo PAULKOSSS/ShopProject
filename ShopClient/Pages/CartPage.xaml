@@ -14,30 +14,39 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                <Button DockPanel.Dock="Right" Content="Очистить корзину" Click="BtnClearCart_Click" Padding="10,4"/>
-                <TextBlock Text="Корзина" FontSize="20" FontWeight="Bold"/>
-            </DockPanel>
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Корзина" FontSize="20" FontWeight="Bold"/>
+                <Button Grid.Column="1" Content="Очистить корзину" Click="BtnClearCart_Click" Padding="10,4"/>
+            </Grid>
 
             <ListBox x:Name="ListCartItems" Grid.Row="1" HorizontalContentAlignment="Stretch">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border BorderBrush="#CCCCCC" BorderThickness="1" Padding="10" Margin="0,3" Background="White">
-                            <DockPanel>
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ProductName}" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock Text="{Binding SizeOrPackage, StringFormat=Вариант: {0}}" Foreground="Gray" FontSize="12" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding UnitPrice, StringFormat=Цена за шт.: {0:N0} ₽}" FontSize="12"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="-" Width="28" Height="28" Tag="{Binding}" Click="BtnMinus_Click"/>
                                     <TextBlock Text="{Binding Quantity}" Width="35" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
                                     <Button Content="+" Width="28" Height="28" Tag="{Binding}" Click="BtnPlus_Click" Margin="0,0,12,0"/>
                                     <TextBlock Text="{Binding SubTotal, StringFormat={}{0:N0} ₽}" FontWeight="Bold" Width="85" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
                                     <Button Content="Удалить" Padding="8,4" Tag="{Binding}" Click="BtnRemove_Click"/>
                                 </StackPanel>
-
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding ProductName}" FontWeight="Bold" FontSize="14"/>
-                                    <TextBlock Text="{Binding SizeOrPackage, StringFormat=Вариант: {0}}" Foreground="Gray" FontSize="12" Margin="0,2,0,0"/>
-                                    <TextBlock Text="{Binding UnitPrice, StringFormat=Цена за шт.: {0:N0} ₽}" FontSize="12"/>
-                                </StackPanel>
-                            </DockPanel>
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
