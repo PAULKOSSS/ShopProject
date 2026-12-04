@@ -1,0 +1,246 @@
+﻿<Page x:Class="ShopClient.Pages.AdminPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Управление" Loaded="Page_Loaded">
+    <Grid Margin="15">
+        <TabControl x:Name="MainTabs">
+            
+            <TabItem Header="Заказы пользователей">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="360"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" Margin="0,0,15,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Фильтр по статусу:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="CmbOrderStatusFilter" Width="180" SelectionChanged="CmbOrderStatusFilter_SelectionChanged">
+                                <ComboBoxItem Content="Все" IsSelected="True"/>
+                                <ComboBoxItem Content="Оформлен"/>
+                                <ComboBoxItem Content="В обработке"/>
+                                <ComboBoxItem Content="Передан в доставку"/>
+                                <ComboBoxItem Content="Готов к выдаче"/>
+                                <ComboBoxItem Content="Получен"/>
+                                <ComboBoxItem Content="Отменён"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <ListBox x:Name="ListAdminOrders" Grid.Row="1" HorizontalContentAlignment="Stretch"
+                                 SelectionChanged="ListAdminOrders_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#CCCCCC" BorderThickness="1" Padding="8" Margin="0,2" Background="White">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock FontWeight="Bold">
+                                                    <Run Text="Заказ №"/>
+                                                    <Run Text="{Binding Id, Mode=OneWay}"/>
+                                                    <Run Text=" — клиент: "/>
+                                                    <Run Text="{Binding UserLogin, Mode=OneWay}"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding OrderDate, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Foreground="Gray" FontSize="12"/>
+                                                <TextBlock Text="{Binding DeliveryDisplay}" FontSize="12"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding Status}" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="{Binding TotalAmount, StringFormat={}{0:N0} ₽}" HorizontalAlignment="Right"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+
+                    <Border Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1" Padding="12" Background="White">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtAdminOrderTitle" Text="Выберите заказ слева" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="Новый статус заказа:" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="CmbNewOrderStatus" Height="28" Margin="0,0,0,10">
+                                <ComboBoxItem Content="Оформлен"/>
+                                <ComboBoxItem Content="В обработке"/>
+                                <ComboBoxItem Content="Передан в доставку"/>
+                                <ComboBoxItem Content="Готов к выдаче"/>
+                                <ComboBoxItem Content="Получен"/>
+                                <ComboBoxItem Content="Отменён"/>
+                            </ComboBox>
+
+                            <Button Content="Сохранить статус" Click="BtnUpdateOrderStatus_Click" Height="30" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="Товары в заказе:" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ListBox x:Name="ListAdminOrderItems" MaxHeight="280" HorizontalContentAlignment="Stretch">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock FontSize="12" Margin="2">
+                                            <Run Text="{Binding ProductName, Mode=OneWay}"/>
+                                            <Run Text=" ("/>
+                                            <Run Text="{Binding SizeOrPackage, Mode=OneWay}"/>
+                                            <Run Text=") — "/>
+                                            <Run Text="{Binding Quantity, Mode=OneWay}"/>
+                                            <Run Text=" шт."/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            
+            <TabItem x:Name="TabProducts" Header="Товары и остатки">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="380"/>
+                    </Grid.ColumnDefinitions>
+
+
+                    <ListBox x:Name="ListAdminProducts" Grid.Column="0" Margin="0,0,15,0"
+                             HorizontalContentAlignment="Stretch"
+                             SelectionChanged="ListAdminProducts_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#CCCCCC" BorderThickness="1" Padding="8" Margin="0,2" Background="White">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding CategoryName}" Foreground="Gray" FontSize="12"/>
+                                            <TextBlock Text="{Binding AvailabilityText}" Foreground="{Binding AvailabilityColor}" FontSize="12"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Price, StringFormat={}{0:N0} ₽}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <Border BorderBrush="#CCCCCC" BorderThickness="1" Padding="12" Background="White">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtProductFormTitle" Grid.Column="0" Text="Новый товар" FontSize="16" FontWeight="Bold"/>
+                                    <Button Grid.Column="1" Content="Очистить форму" Click="BtnClearProductForm_Click" Padding="8,2"/>
+                                </Grid>
+
+                                <TextBlock Text="Название *:"/>
+                                <TextBox x:Name="TxtProdName" Height="26" Margin="0,2,0,8"/>
+
+                                <TextBlock Text="Категория *:"/>
+                                <ComboBox x:Name="CmbProdCategory" Height="26" DisplayMemberPath="Name" Margin="0,2,0,8"/>
+
+                                <TextBlock Text="Цена (₽) *:"/>
+                                <TextBox x:Name="TxtProdPrice" Height="26" Margin="0,2,0,8"/>
+
+                                <TextBlock Text="Путь к картинке (например, images/item.jpg):"/>
+                                <TextBox x:Name="TxtProdImage" Height="26" Margin="0,2,0,8"/>
+
+                                <TextBlock Text="Описание:"/>
+                                <TextBox x:Name="TxtProdDesc" Height="45" TextWrapping="Wrap" Margin="0,2,0,8"/>
+
+                                <StackPanel x:Name="PanelInitialVariant">
+                                    <TextBlock Text="Вариант / упаковка (например, 1 шт. или S) *:"/>
+                                    <TextBox x:Name="TxtInitVariantSize" Height="26" Margin="0,2,0,8"/>
+
+                                    <TextBlock Text="Количество на складе *:"/>
+                                    <TextBox x:Name="TxtInitVariantStock" Height="26" Margin="0,2,0,8"/>
+                                </StackPanel>
+
+                                <Button x:Name="BtnSaveProduct" Content="Создать товар" Click="BtnSaveProduct_Click" Height="30" Margin="0,4,0,10"/>
+
+                                <StackPanel x:Name="PanelExistingProductControls" Visibility="Collapsed">
+                                    <Separator Margin="0,6,0,10"/>
+                                    <Button x:Name="BtnToggleAvailable" Content="Скрыть / Показать товар" Click="BtnToggleAvailable_Click" Height="28" Margin="0,0,0,12"/>
+
+                                    <TextBlock Text="Варианты и остатки на складе:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <ListBox x:Name="ListProdVariants" Height="90" DisplayMemberPath="DisplayText" Margin="0,0,0,6"/>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <TextBox x:Name="TxtNewStock" Width="70" Height="26" VerticalContentAlignment="Center" Margin="0,0,6,0"/>
+                                        <Button Content="Обновить остаток выбранного" Click="BtnUpdateStock_Click" Padding="8,4"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="Добавить новый вариант:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="TxtAddVarName" Width="110" Height="26" Margin="0,0,4,0"/>
+                                        <TextBox x:Name="TxtAddVarStock" Width="60" Height="26" Margin="0,0,6,0"/>
+                                        <Button Content="Добавить" Click="BtnAddVariant_Click" Padding="8,4"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+
+            <TabItem x:Name="TabCategories" Header="Категории">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="320"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ListBox x:Name="ListAdminCategories" Grid.Column="0" DisplayMemberPath="Name" Margin="0,0,15,0"
+                             SelectionChanged="ListAdminCategories_SelectionChanged"/>
+
+                    <Border Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1" Padding="12" VerticalAlignment="Top" Background="White">
+                        <StackPanel>
+                            <TextBlock Text="Управление категорией" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBlock Text="Название категории:"/>
+                            <TextBox x:Name="TxtCategoryName" Height="28" Margin="0,4,0,10"/>
+                            <Button Content="Добавить как новую" Click="BtnAddCategory_Click" Height="28" Margin="0,0,0,6"/>
+                            <Button Content="Сохранить изменения выбранной" Click="BtnEditCategory_Click" Height="28"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+
+            <TabItem x:Name="TabPickupPoints" Header="Пункты выдачи (ПВЗ)">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="340"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ListBox x:Name="ListAdminPickupPoints" Grid.Column="0" DisplayMemberPath="DisplayText" Margin="0,0,15,0"
+                             SelectionChanged="ListAdminPickupPoints_SelectionChanged"/>
+
+                    <Border Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1" Padding="12" VerticalAlignment="Top" Background="White">
+                        <StackPanel>
+                            <TextBlock Text="Управление ПВЗ" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBlock Text="Адрес ПВЗ *:"/>
+                            <TextBox x:Name="TxtPointAddress" Height="28" Margin="0,4,0,8"/>
+                            <TextBlock Text="Описание / график работы:"/>
+                            <TextBox x:Name="TxtPointDesc" Height="28" Margin="0,4,0,10"/>
+
+                            <Button Content="Добавить новый ПВЗ" Click="BtnAddPoint_Click" Height="28" Margin="0,0,0,6"/>
+                            <Button Content="Изменить выбранный ПВЗ" Click="BtnEditPoint_Click" Height="28" Margin="0,0,0,6"/>
+                            <Button Content="Удалить выбранный ПВЗ" Click="BtnDeletePoint_Click" Height="28"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Page>
