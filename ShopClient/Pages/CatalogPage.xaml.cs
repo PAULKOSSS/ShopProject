@@ -2,6 +2,7 @@
 using ShopClient.Services;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,6 +11,9 @@ namespace ShopClient.Pages
 {
     public partial class CatalogPage : Page
     {
+        private List<ProductDto> _currentProducts = new();
+        private bool _isUpdating = false;
+
         public CatalogPage()
         {
             InitializeComponent();
@@ -17,7 +21,10 @@ namespace ShopClient.Pages
 
         private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
+            _isUpdating = true;
             await LoadCategoriesAsync();
+            _isUpdating = false;
+
             await LoadProductsAsync();
         }
 
@@ -47,8 +54,8 @@ namespace ShopClient.Pages
                 decimal? minPrice = decimal.TryParse(TxtMinPrice.Text, out var min) ? min : null;
                 decimal? maxPrice = decimal.TryParse(TxtMaxPrice.Text, out var max) ? max : null;
 
-                var products = await ApiService.GetProductsAsync(search, categoryId, minPrice, maxPrice, isOnlyAvailable: true);
-                ListProducts.ItemsSource = products;
+                _currentProducts = await ApiService.GetProductsAsync(search, categoryId, minPrice, maxPrice, isOnlyAvailable: true);
+                ApplySorting();
             }
             catch (Exception ex)
             {
@@ -56,17 +63,44 @@ namespace ShopClient.Pages
             }
         }
 
-        private async void BtnFilter_Click(object sender, RoutedEventArgs e)
+        private void ApplySorting()
         {
+            if (ListProducts == null || CmbSort == null) return;
+
+            IEnumerable<ProductDto> sorted = CmbSort.SelectedIndex switch
+            {
+                1 => _currentProducts.OrderBy(p => p.Price),
+                2 => _currentProducts.OrderByDescending(p => p.Price),
+                3 => _currentProducts.OrderByDescending(p => p.AverageRating),
+                4 => _currentProducts.OrderBy(p => p.Name),
+                _ => _currentProducts
+            };
+
+            ListProducts.ItemsSource = sorted.ToList();
+        }
+
+        private async void Filter_Changed(object sender, EventArgs e)
+        {
+            if (_isUpdating || !IsLoaded) return;
             await LoadProductsAsync();
+        }
+
+        private void CmbSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isUpdating || !IsLoaded) return;
+            ApplySorting();
         }
 
         private async void BtnReset_Click(object sender, RoutedEventArgs e)
         {
+            _isUpdating = true;
             TxtSearch.Clear();
             TxtMinPrice.Clear();
             TxtMaxPrice.Clear();
             CmbCategory.SelectedIndex = 0;
+            CmbSort.SelectedIndex = 0;
+            _isUpdating = false;
+
             await LoadProductsAsync();
         }
 
